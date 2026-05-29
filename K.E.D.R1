@@ -1,0 +1,71 @@
+=====================================================K.E.D.R1================================================================================================================
+isp:
+  hostnamectl set-hostname isp.au-team.irpo
+  ens4 172.16.1.1/28
+  ens5 172.16.2.1/28
+  vim /etc/net/sysctl.conf // forwarding
+  iptables
+  
+HQ:
+  hq-rtr:hostname, GRE (x.x.1.2 -> x.x.2.2), ip route (0.0.0.0 0.0.0.0 x.x.1.1), ospf 0, nat, ntp server 172.16.1.1
+          1.  conf t
+              hostname HQ-RTR
+	            ip domain-name au-team.irpo
+              end
+              wr mem
+          2. GRE
+              en
+	            conf t
+		          interface tunnel.0
+              ip address 10.10.10.1/30
+              ip tunnel 172.16.1.2 172.16.2.2 mode gre
+              end 
+	            write memory
+          3. ip route
+              ip route 0.0.0.0 0.0.0.0 172.16.1.1
+          4. OSPF
+              en
+	            conf t
+	            router ospf 0
+	            network 10.10.100.0/27 area 0
+              network 10.10.200.0/28 area 0
+              network 10.10.30.0/29 area 0
+              network 10.10.10.0/30 area 0
+              passive-interface default
+              no passive-interface tunnel.0
+              area 0 authentication
+              exit
+              interface tunnel.0
+              ip ospf authentication message-digest 
+              ip ospf message-digest-key 1 md5 P@ssw0rd 
+              end 
+              write memory
+          5. NAT
+              inside/outside на интерфейсах 
+              ip nat pool HQ 10.10.0.1-10.10.254.254 
+              ip nat source dynamic inside-to-outside pool HQ overload interface isp
+          6. NTP
+              en
+              conf t
+              ntp timezone utc+3
+  hq-sw ONLY HOSTNAME
+  hq-srv HOSTNAME, DNS, ip(10.10.100.2/27, gateway 10.10.100.1, dns search au-team.irpo + nameserver 77.88.8.8 + nameserver 127.0.0.1)
+            vim +123 /etc/sudoers  
+            vim /etc/openssh/sshd_config (INPUT) B.A.N.N.E.R 
+            Banner /etc/openssh/banner
+            vim /etc/openssh/banner (INPUT) Authorized access only
+            vim /etc/bind/options.conf (listen-on 10.10.100.2;}, forwarders {77.88.8.8}, allow-query {any;};
+            vim /etc/bind/zone/au-team.irpo.zone au-team.irpo. root.au-team.irpo.
+            systemctl enable --now  bind.service
+  hq-cli HOSTNAME
+BR:
+  br-rtr hostname, GRE(x.x.2.2 -> x.x.1.2), ip route (0.0.0.0 0.0.0.0x.x.2.1), ospf 0(network 10.20.10.0/30 area 0
+network 10.10.10.0/30 area 0, nat
+  br-fw (через веб бр-кли) HOSTNAME br-fw, OSPF + oif0
+  br-srv HOSTNAME,IP(vim /etc/net/ifaces/ens3/options, 10.20.20.2/28, gateway 10.20.20.1, search au-team.irpo + nameserver 10.10.100.2)
+            vim +123 /etc/sudoers (раскоменть)
+            vim /etc/openssh/sshd_config (INPUT) B.A.N.N.E.R 
+            Banner /etc/openssh/banner
+            vim /etc/openssh/banner (INPUT) Authorized access only
+  br-cli HOSTNAME, IP(10.20.30.2/29, gateway 10.20.30.1, dns (RESOLV.c0nf) search au-team.irpo + nameserver 10.10.100.2)
+
