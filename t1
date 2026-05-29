@@ -6,14 +6,14 @@ q ip
 wq (динам транс) forw(q) iptables(w)
 q time
 
-qh rout
+qh routt
 w hostname | wr mem # (ВСЕГДА)
 q ip vl
 q n_adm
 w tun gre
 w stat route к шлюзу
 w dyn rout fpso (ничего не забыть (инт сообщения, для rb + fw))
-w natt (pool qh) | wr mem #
+w natt (pool qh(большими)) | wr mem #
 q dyn conf pi (на qh cli)
 w time (ntp timezone utc+3)
 
@@ -24,6 +24,43 @@ q n_adm
 w tun gre
 w stat rout к шлюзу
 w dyn rout fpso
-w natt (pool rb)
+w natt (pool rb(большими))
+w time
+
+qh ws
+w hostname
+q ip
+q bridge0vs
+
+qhVrs
+w hostname
+w ip(vim /etc/net/ifaces/ens/) после настройки systemctl restart network
+w лок учётка(sshuser) (vim /etc/sudoers)
+w удал доступ
+wq snd
+q time
+
+qhilc
+w hostname
+q ip
+q time
+
+rbilc
+w hostname
+w ip
+q time
+
+rbvrs
+w hostname
+w ip
+w лок учётка
+w удал доступ
+q time
+
+rb Wf
+w hostname
+q ip
+w fpso
+q time
 
 
