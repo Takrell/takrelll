@@ -1,1 +1,29 @@
 Не будь лапшой.
+1:
+PSI
+w hostname | exec bash
+q ip
+wq (динам транс) forw(q) iptables(w)
+q time
+
+qh rout
+w hostname | wr mem # (ВСЕГДА)
+q ip vl
+q n_adm
+w tun gre
+w stat route к шлюзу
+w dyn rout fpso (ничего не забыть (инт сообщения, для rb + fw))
+w natt (pool qh) | wr mem #
+q dyn conf pi (на qh cli)
+w time (ntp timezone utc+3)
+
+rb rout
+w hostname
+q ip vl
+q n_adm
+w tun gre
+w stat rout к шлюзу
+w dyn rout fpso
+w natt (pool rb)
+
+
